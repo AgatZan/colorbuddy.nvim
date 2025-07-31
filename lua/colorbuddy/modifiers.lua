@@ -135,6 +135,51 @@ modifiers.average = function(left, right)
   return HSL:from_rgb(RGB:new(r_average, g_average, b_average))
 end
 
+---@param left ColorbuddyHSL
+---@param right ColorbuddyHSL
+---@param right_alpha number [0, 1]
+---@return ColorbuddyHSL
+modifiers.alpha_mix = function(left, right, right_alpha)
+  local left_rgb = RGB:from_hsl(left)
+  local right_rgb = RGB:from_hsl(right)
+
+  local r1, g1, b1 = left_rgb.r, left_rgb.g, left_rgb.b
+  local r2, g2, b2 = right_rgb.r, right_rgb.g, right_rgb.b
+
+  r1 = r1 * (1 - right_alpha)
+  g1 = g1 * (1 - right_alpha)
+  b1 = b1 * (1 - right_alpha)
+  r2 = r2 * right_alpha
+  g2 = g2 * right_alpha
+  b2 = b2 * right_alpha
+
+  local r_mix = r1 + r2
+  local g_mix = g1 + g2
+  local b_mix = b1 + b2
+
+  return HSL:from_rgb(RGB:new(r_mix, g_mix, b_mix))
+end
+
+---TODO: Implement Kubelka-Munk base color mixing
+---@param left ColorbuddyHSL
+---@param right ColorbuddyHSL
+---@param percent number [0, 1]
+---@return ColorbuddyHSL
+modifiers.mix = function(left, right, percent)
+  error("TODO: implement `mix`")
+  local left_rgb = RGB:from_hsl(left)
+  local right_rgb = RGB:from_hsl(right)
+
+  local lr, lg, lb = left_rgb.r, left_rgb.g, left_rgb.b
+  local rr, rg, rb = right_rgb.r, right_rgb.g, right_rgb.b
+
+  local mr = lr * rr / 255
+  local mg = lg * rg / 255
+  local mb = lb * rb / 255
+
+  return HSL:from_rgb(RGB:new(mr, mg, mb))
+end
+
 modifiers.complement = function(hsl)
   return HSL:new((180 + hsl.H) % 360, hsl.S, hsl.L)
 end
