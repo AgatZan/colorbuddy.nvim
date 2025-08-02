@@ -4,6 +4,8 @@ local log = require("colorbuddy.log")
 local util = require("colorbuddy.util")
 local HSL = require("colorbuddy.data.hsl")
 local RGB = require("colorbuddy.data.rgb")
+local XYZ = require("colorbuddy.data.xyz")
+local R = require("colorbuddy.data.r")
 
 local operator_intensity = function(operator)
   local supported_metamethods = {
@@ -161,23 +163,36 @@ modifiers.alpha_mix = function(left, right, right_alpha)
 end
 
 ---TODO: Implement Kubelka-Munk base color mixing
+---@url: https://github.com/rvanwijnen/spectral.js
 ---@param left ColorbuddyHSL
 ---@param right ColorbuddyHSL
 ---@param percent number [0, 1]
 ---@return ColorbuddyHSL
 modifiers.mix = function(left, right, percent)
-  error("TODO: implement `mix`")
   local left_rgb = RGB:from_hsl(left)
   local right_rgb = RGB:from_hsl(right)
 
-  local lr, lg, lb = left_rgb.r, left_rgb.g, left_rgb.b
-  local rr, rg, rb = right_rgb.r, right_rgb.g, right_rgb.b
+  local left_R = R:from_rgb(left_rgb)
+  local right_R = R:from_rgb(right_rgb)
 
-  local mr = lr * rr / 255
-  local mg = lg * rg / 255
-  local mb = lb * rb / 255
+  local left_xyz = XYZ:from_r(left_R)
+  local right_xyz = XYZ:from_r(right_R)
 
-  return HSL:from_rgb(RGB:new(mr, mg, mb))
+  local left_concentration = left_xyz.x
+  local right_concentration = percent * percent * right_xyz.x
+
+  local total_coneptation = left_concentration + right_concentration
+  local mix_r = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+  for i = 1, R.size do
+    local left_ks = math.pow(1 - left_R[i], 2) / left_R[i] / 2
+    local right_ks = math.pow(1 - right_R[i], 2) / right_R[i] / 2
+    local ks_mix = left_ks * left_concentration + right_ks * right_concentration
+
+    local KS = ks_mix / total_coneptation
+    mix_r[i] = math.sqrt(1 + KS - (KS * KS + 2 * KS))
+  end
+
+  return HSL:from_rgb(RGB:from_xyz(XYZ:from_r(mix_r)))
 end
 
 modifiers.complement = function(hsl)
