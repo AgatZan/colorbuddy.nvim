@@ -90,6 +90,21 @@ function RGB:from_hsl(hsl)
   )
 end
 
+---@param xyz ColorbuddyXYZ
+function RGB:from_xyz(xyz)
+  local x = xyz.x
+  local y = xyz.y
+  local z = xyz.z
+
+  local r = (3.24045 * x - 1.53713 * y - 0.49853 * z) / 100
+  local g = (-0.96927 * x + 1.87601 * y + 0.04155 * z) / 100
+  local b = (0.05564 * x - 0.20403 * y + 1.05722 * z) / 100
+
+  r = r > 0.0031308 and (1.055 * (r ^ (1 / 2.4)) - 0.055) or 12.92 * r
+  g = g > 0.0031308 and (1.055 * (g ^ (1 / 2.4)) - 0.055) or 12.92 * g
+  b = b > 0.0031308 and (1.055 * (b ^ (1 / 2.4)) - 0.055) or 12.92 * b
+  return RGB:new(r, g, b)
+end
 local round = function(x)
   return math.floor(x + 0.5)
 end
